@@ -7,6 +7,7 @@
   Please see the header file for copyright and licehnse information
  ***************************************************************************/
 
+#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QStyleFactory>
 
@@ -64,8 +65,8 @@ Configure::Configure(QWidget* parent)
     // additional setup
     recipe_->batch->
         setSuffix(" " + Data::instance()->defaultSize().unit().symbol());
-    connect(calc_->units, SIGNAL(activated(const QString&)),
-            this, SLOT(convertBatchSpin(const QString&)));
+    connect(calc_->units, &QComboBox::textActivated,
+            this, &Configure::convertBatchSpin);
 
     QVBoxLayout *mainlayout = new QVBoxLayout();
     mainlayout->addWidget(tabwidget_);

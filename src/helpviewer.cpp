@@ -10,9 +10,11 @@
 #include <QDesktopServices>
 #include <QFileInfo>
 #include <QLocale>
+#include <QPageSize>
 #include <QPrintDialog>
 #include <QPrinter>
 #include <QTextBrowser>
+#include <QUrl>
 
 #include "resource.h"
 #include "helpviewer.h"
@@ -60,8 +62,10 @@ HelpViewer::HelpViewer(const QString &home, QWidget *parent)
             ui.actionforward, SLOT(setEnabled(bool)));
     connect(browser_, SIGNAL(textChanged()),
             this, SLOT(textChanged()));
-    connect(browser_, SIGNAL(highlighted(const QString&)),
-            statusBar(), SLOT(showMessage(const QString&)));
+    connect(browser_, &QTextBrowser::highlighted, this,
+            [this](const QUrl &url) {
+                statusBar()->showMessage(url.toString());
+            });
     connect(browser_, SIGNAL(anchorClicked(const QUrl&)),
             this, SLOT(anchorClicked(const QUrl&)));
 
@@ -107,9 +111,9 @@ void HelpViewer::print()
           case QLocale::Canada:
           case QLocale::UnitedStates:
           case QLocale::UnitedStatesMinorOutlyingIslands:
-              printer_->setPageSize(QPrinter::Letter); break;
+              printer_->setPageSize(QPageSize::Letter); break;
           default:
-              printer_->setPageSize(QPrinter::A4); break;
+              printer_->setPageSize(QPageSize::A4); break;
         }
     }
 

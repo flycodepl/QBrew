@@ -33,16 +33,15 @@
 #ifndef RESOURCE_H
 #define RESOURCE_H
 
+#include <QDir>
 #include <QDebug>
 #include <QString>
 
 #define PACKAGE "qbrew"
-#define VERSION "0.4.1"
+#define VERSION "0.5.0"
 
 // some stuff to differentiate between platforms
-#if defined(Q_WS_X11)
-#define QDIR_HOME   QDir::homePath()
-#elif defined(Q_WS_MACX)
+#if defined(Q_OS_UNIX)
 #define QDIR_HOME   QDir::homePath()
 #else
 #define QDIR_HOME   QDir::currentPath()

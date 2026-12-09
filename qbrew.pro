@@ -6,6 +6,7 @@
 TARGET = qbrew
 TEMPLATE = app
 CONFIG += qt warn_on
+QT += widgets printsupport
 
 MOC_DIR = build
 OBJECTS_DIR = build
@@ -76,6 +77,14 @@ unix:!macx {
 
     trans.files = translations/*.qm
     data.files = data/* pics/splash.png
+    # Stage runtime assets beside the executable for development builds.
+    QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_quote($$OUT_PWD/doc) &&
+    QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_quote($$OUT_PWD/translations) &&
+    QMAKE_POST_LINK += $$QMAKE_COPY_FILE $$shell_quote($$PWD/data/qbrewdata) $$shell_quote($$OUT_PWD/qbrewdata) &&
+    QMAKE_POST_LINK += $$QMAKE_COPY_FILE $$shell_quote($$PWD/pics/splash.png) $$shell_quote($$OUT_PWD/splash.png) &&
+    QMAKE_POST_LINK += $$QMAKE_COPY_DIR $$shell_quote($$PWD/translations) $$shell_quote($$OUT_PWD) &&
+    QMAKE_POST_LINK += $$QMAKE_COPY_DIR $$shell_quote($$PWD/docs/book) $$shell_quote($$OUT_PWD/doc) &&
+    QMAKE_POST_LINK += $$QMAKE_COPY_DIR $$shell_quote($$PWD/docs/primer) $$shell_quote($$OUT_PWD/doc)
     # The handbook and the primer are installed in a different
     # location. The files README and LICENSE are copied by the
     # dh_installdocs script

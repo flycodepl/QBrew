@@ -7,6 +7,7 @@
   Please see the header file for copyright and license information
  ***************************************************************************/
 
+#include <algorithm>
 #include <QApplication>
 #include <QMessageBox>
 #include <QPair>
@@ -34,7 +35,8 @@ HopModel::~HopModel() {}
 
 void HopModel::flush()
 {
-    reset();
+    beginResetModel();
+    endResetModel();
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -340,7 +342,7 @@ void HopModel::sort(int column, Qt::SortOrder order)
     }
 
     // sort list
-    qSort(sortlist.begin(), sortlist.end());
+    std::sort(sortlist.begin(), sortlist.end());
 
     emit layoutAboutToBeChanged();
 

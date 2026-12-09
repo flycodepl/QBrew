@@ -8,6 +8,11 @@
 ***************************************************************************/
 
 #include <QtGui>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QSplashScreen>
+#include <QStyleFactory>
+#include <QWhatsThis>
 
 #include "alcoholtool.h"
 #include "configure.h"
@@ -59,7 +64,7 @@ void QBrew::initialize(const QString &filename)
         QSplashScreen *splash = new QSplashScreen(dataBase() + tr("splash.png"),
 						 Qt::WindowStaysOnTopHint);
         splash->show();
-        QApplication::flush();
+        QApplication::processEvents();
         QTimer::singleShot(3000, splash, SLOT(close()));
     }
 
@@ -73,7 +78,7 @@ void QBrew::initialize(const QString &filename)
     // setup UI
     ui.setupUi(this);
     initActions();
-#if defined (Q_WS_MAC)
+#if defined(Q_OS_MACOS)
     // initial defaults for mac
     setUnifiedTitleAndToolBarOnMac(false);
     ui.maintoolbar->setVisible(false);
@@ -1246,13 +1251,13 @@ bool QBrew::eventFilter(QObject *obj, QEvent *event)
 QString QBrew::dataBase()
 {
     // TODO: can QDesktopServices help us here?
-    QString base = qApp->applicationDirPath();
+    QString base = QDir::cleanPath(qApp->applicationDirPath());
 
-#if defined(Q_WS_X11)
-    if (QRegExp("qbrew/?$").indexIn(base) != -1) {
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    if (base.endsWith("/qbrew")) {
         // we have our own application directory (it ends in 'qbrew')
         base += "/";
-    } else if (QRegExp("bin/?$").indexIn(base) != -1) {
+    } else if (base.endsWith("/bin")) {
         // we are in the bin dir of a filesystem hiearchy like '/usr/local/bin'
         base += "/../share/qbrew/";
     } else {
@@ -1260,8 +1265,8 @@ QString QBrew::dataBase()
         base += "/";
     }
 
-#elif defined(Q_WS_MAC)
-    if (QRegExp("Contents/MacOS/?$").indexIn(base) != -1) {
+#elif defined(Q_OS_MACOS)
+    if (base.endsWith("/Contents/MacOS")) {
         // we're pointing inside an application bundle
         base += "/../Resources/";
     } else {
@@ -1282,13 +1287,13 @@ QString QBrew::dataBase()
 
 QString QBrew::docBase()
 {
-    QString base = qApp->applicationDirPath();
+    QString base = QDir::cleanPath(qApp->applicationDirPath());
 
-#if defined(Q_WS_X11)
-    if (QRegExp("qbrew/?$").indexIn(base) != -1) {
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    if (base.endsWith("/qbrew")) {
         // we have our own application directory (it ends in 'qbrew')
         base += "/doc/";
-    } else if (QRegExp("bin/?$").indexIn(base) != -1) {
+    } else if (base.endsWith("/bin")) {
         // we are in the bin dir of a filesystem hiearchy like '/usr/local/bin'
         base += "/../share/doc/qbrew/";
     } else {
@@ -1296,8 +1301,8 @@ QString QBrew::docBase()
         base += "/doc/";
     }
 
-#elif defined(Q_WS_MAC)
-    if (QRegExp("Contents/MacOS/?$").indexIn(base) != -1) {
+#elif defined(Q_OS_MACOS)
+    if (base.endsWith("/Contents/MacOS")) {
         // we're pointing inside an application bundle
         base += "/../Resources/en.lproj/";
     } else if (QFile::exists(base + "/en.lproj/")) {

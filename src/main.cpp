@@ -33,16 +33,13 @@
 #include <cstdlib>
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QMainWindow>
 #include <QStringList>
 #include <QTextStream>
 #include <QTranslator>
-
-#if defined(Q_WS_MACX)
-extern void qt_mac_set_menubar_icons(bool enable);
-#endif
 
 #include "qbrew.h"
 #include "resource.h"
@@ -62,7 +59,7 @@ void doversion(QTextStream &stream)
     stream << QObject::tr(COPYRIGHT);
     stream << ' ' << AUTHOR;
     stream << " <" << AUTHOR_EMAIL << ">";
-    stream << endl;
+    stream << Qt::endl;
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -83,7 +80,7 @@ void dohelp(QTextStream &stream)
     stream << QObject::tr("Options\n");
     stream << QObject::tr("    --help                Print the command line options.\n");
     stream << QObject::tr("    --version             Print the application version.\n");
-    stream << endl;
+    stream << Qt::endl;
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -126,14 +123,13 @@ int main(int argc, char **argv)
 {
     Q_INIT_RESOURCE(qbrew);
 
+#if defined(Q_OS_MACOS)
+    QCoreApplication::setAttribute(Qt::AA_DontShowIconsInMenus);
+#endif
+
     QApplication app(argc, argv);
     app.setApplicationName(PACKAGE);
     app.setOrganizationName(TITLE);
-
-#if defined(Q_WS_MACX)
-    // disable icons on Mac menus (as is customary)
-    qt_mac_set_menubar_icons(false);
-#endif
 
     // load qbrew translations
     QString transdir = QBrew::instance()->dataBase() + "translations";

@@ -7,6 +7,7 @@
   Please see the header file for copyright and license information
  ***************************************************************************/
 
+#include <algorithm>
 #include <QApplication>
 #include <QMessageBox>
 #include <QPair>
@@ -34,7 +35,8 @@ MiscModel::~MiscModel() {}
 
 void MiscModel::flush()
 {
-    reset();
+    beginResetModel();
+    endResetModel();
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -326,7 +328,7 @@ void MiscModel::sort(int column, Qt::SortOrder order)
     }
 
     // sort list
-    qSort(sortlist.begin(), sortlist.end());
+    std::sort(sortlist.begin(), sortlist.end());
 
     emit layoutAboutToBeChanged();
 
