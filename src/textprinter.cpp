@@ -42,7 +42,7 @@ TextPrinter::TextPrinter(QObject *parent)
     if (parent) parent_ = qobject_cast<QWidget*>(parent);
 
     printer_->setFullPage(true);
-    printer_->setOrientation(QPrinter::Portrait);
+    printer_->setPageOrientation(QPageLayout::Portrait);
     
     // for convenience, default to US_Letter for C/US/Canada
     // NOTE: bug in Qt, this value is not loaded by QPrintDialog
@@ -51,9 +51,9 @@ TextPrinter::TextPrinter(QObject *parent)
       case QLocale::Canada:
       case QLocale::UnitedStates:
       case QLocale::UnitedStatesMinorOutlyingIslands:
-          printer_->setPageSize(QPrinter::Letter); break;
+          printer_->setPageSize(QPageSize::Letter); break;
       default:
-          printer_->setPageSize(QPrinter::A4); break;
+          printer_->setPageSize(QPageSize::A4); break;
     }
 }
 
@@ -71,24 +71,23 @@ TextPrinter::~TextPrinter()
 ///////////////////////////////////////////////////////////////////////////////
 // pageSize()
 ///////////////////////////////////////////////////////////////////////////////
-/// Return the page size. This is defined by the QPrinter::PageSize
-/// enumeration.
+/// Return the page size.
 ///////////////////////////////////////////////////////////////////////////////
 
-QPrinter::PageSize TextPrinter::pageSize() const
+QPageSize TextPrinter::pageSize() const
 {
-    return printer_->pageSize(); 
+    return printer_->pageLayout().pageSize();
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 // setPageSize()
 ///////////////////////////////////////////////////////////////////////////////
-/// Set the page size. Size is defined by the QPrinter::PageSize enumeration.
+/// Set the page size.
 /// By default, this is QPrinter::Letter in US and Canada locales, and
 /// QPrinter::A4 in other locales.
 ///////////////////////////////////////////////////////////////////////////////
 
-void TextPrinter::setPageSize(QPrinter::PageSize size)
+void TextPrinter::setPageSize(const QPageSize &size)
 {
     printer_->setPageSize(size);
 }
@@ -96,26 +95,26 @@ void TextPrinter::setPageSize(QPrinter::PageSize size)
 ///////////////////////////////////////////////////////////////////////////////
 // orientation()
 ///////////////////////////////////////////////////////////////////////////////
-/// Return the page orientation. This is defined by the QPrinterOrientation
-/// enumeration.
+/// Return the page orientation. This is defined by the
+/// QPageLayout::Orientation enumeration.
 ///////////////////////////////////////////////////////////////////////////////
 
-QPrinter::Orientation TextPrinter::orientation() const
+QPageLayout::Orientation TextPrinter::orientation() const
 {
-    return printer_->orientation();
+    return printer_->pageLayout().orientation();
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 // setOrientation()
 ///////////////////////////////////////////////////////////////////////////////
 /// Set the page orientation. Orientation is defined by the
-/// QPrinter::Orientation enumeration, and can be QPrinter::Portrait (the
-/// default) or QPrinter::Landscape.
+/// QPageLayout::Orientation enumeration, and can be QPageLayout::Portrait
+/// (the default) or QPageLayout::Landscape.
 ///////////////////////////////////////////////////////////////////////////////
 
-void TextPrinter::setOrientation(QPrinter::Orientation orientation)
+void TextPrinter::setOrientation(QPageLayout::Orientation orientation)
 {
-    printer_->setOrientation(orientation);
+    printer_->setPageOrientation(orientation);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -137,7 +136,8 @@ double TextPrinter::leftMargin() const
 
 void TextPrinter::setLeftMargin(double margin)
 {
-    if ((margin > 0) && (margin < printer_->paperRect().width() / 2)) {
+    if ((margin > 0) &&
+        (margin < printer_->paperRect(QPrinter::DevicePixel).width() / 2)) {
         leftmargin_ = margin;
     } else {
         leftmargin_ = 0;
@@ -163,7 +163,8 @@ double TextPrinter::rightMargin() const
 
 void TextPrinter::setRightMargin(double margin)
 {
-    if ((margin > 0) && (margin < printer_->paperRect().width() / 2)) {
+    if ((margin > 0) &&
+        (margin < printer_->paperRect(QPrinter::DevicePixel).width() / 2)) {
         rightmargin_ = margin;
     } else {
         rightmargin_ = 0;
@@ -189,7 +190,8 @@ double TextPrinter::topMargin() const
 
 void TextPrinter::setTopMargin(double margin)
 {
-    if ((margin > 0) && (margin < printer_->paperRect().height() / 4)) {
+    if ((margin > 0) &&
+        (margin < printer_->paperRect(QPrinter::DevicePixel).height() / 4)) {
         topmargin_ = margin;
     } else {
         topmargin_ = 0;
@@ -215,7 +217,8 @@ double TextPrinter::bottomMargin() const
 
 void TextPrinter::setBottomMargin(double margin)
 {
-    if ((margin > 0) && (margin < printer_->paperRect().height() / 4)) {
+    if ((margin > 0) &&
+        (margin < printer_->paperRect(QPrinter::DevicePixel).height() / 4)) {
         bottommargin_ = margin;
     } else {
         bottommargin_ = 0;
@@ -231,8 +234,8 @@ void TextPrinter::setBottomMargin(double margin)
 void TextPrinter::setMargins(double margin)
 {
     if ((margin > 0)
-        && (margin < printer_->paperRect().height() / 2)
-        && (margin < printer_->paperRect().width() / 2)) {
+        && (margin < printer_->paperRect(QPrinter::DevicePixel).height() / 2)
+        && (margin < printer_->paperRect(QPrinter::DevicePixel).width() / 2)) {
         leftmargin_ = rightmargin_ = topmargin_ = bottommargin_ = margin;
     } else {
         leftmargin_ = rightmargin_ = topmargin_ = bottommargin_ = 0;
@@ -260,7 +263,8 @@ double TextPrinter::spacing() const
 
 void TextPrinter::setSpacing(double spacing)
 {
-    if ((spacing > 0) && (spacing <= printer_->paperRect().height() / 8)) {
+    if ((spacing > 0) &&
+        (spacing <= printer_->paperRect(QPrinter::DevicePixel).height() / 8)) {
         spacing_ = spacing;
     } else {
         spacing_ = 0;
@@ -287,7 +291,8 @@ double TextPrinter::headerSize() const
 
 void TextPrinter::setHeaderSize(double size)
 {
-    if ((size > 0) && (size <= printer_->paperRect().height() / 8)) {
+    if ((size > 0) &&
+        (size <= printer_->paperRect(QPrinter::DevicePixel).height() / 8)) {
         headersize_ = size;
     } else {
         headersize_ = 0;
@@ -364,7 +369,8 @@ double TextPrinter::footerSize() const
 
 void TextPrinter::setFooterSize(double size)
 {
-    if ((size > 0) && (size <= printer_->paperRect().height() / 8)) {
+    if ((size > 0) &&
+        (size <= printer_->paperRect(QPrinter::DevicePixel).height() / 8)) {
         footersize_ = size;
     } else {
         footersize_ = 0;
@@ -557,7 +563,7 @@ void TextPrinter::preview(const QTextDocument *document,
 QRectF TextPrinter::paperRect(QPaintDevice *device)
 {
     // calculate size of paper
-    QRectF rect = printer_->paperRect();
+    QRectF rect = printer_->paperRect(QPrinter::DevicePixel);
     // adjust for DPI
     rect.setWidth(rect.width() *
                   device->logicalDpiX() / printer_->logicalDpiX());
@@ -651,9 +657,9 @@ void TextPrinter::print(QPrinter *printer)
     int pagecopies;
     if (printer->collateCopies()) {
         doccopies = 1;
-        pagecopies = printer->numCopies();
+        pagecopies = printer->copyCount();
     } else {
-        doccopies = printer->numCopies();
+        doccopies = printer->copyCount();
         pagecopies = 1;
     }
 
